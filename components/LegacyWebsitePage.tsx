@@ -24,7 +24,7 @@ function createLeadApiBridge(memberPortalUrl: string, locale: LegacyLocale) {
       .map((route) => [route.path || "/", route.hash])
   );
 
-  return `
+  return String.raw`
 (function(){
   const pathAliases = ${JSON.stringify(pathAliases)};
   const turnstileSiteKey = ${JSON.stringify(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "")};
