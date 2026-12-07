@@ -334,12 +334,18 @@ function createLeadApiBridge(memberPortalUrl: string, locale: LegacyLocale) {
       try {
         const isPublicWebsite = window.location.hostname === 'www.nanofixsg.com' ||
           window.location.hostname === 'nanofixsg.com';
-        if (result.ok === true && isPublicWebsite && typeof window.gtag === 'function') {
-          window.gtag('event', 'conversion', {
-            'send_to': 'AW-17953055869/awf2CMuvreccEP3I1_BC',
-            'transport_type': 'beacon'
-          });
-          console.log('NANOFIX 咨询报价转化已发送');
+        if (result.ok === true && isPublicWebsite) {
+          if (typeof window.trackQuoteRequestConversion === 'function') {
+            window.trackQuoteRequestConversion();
+          } else if (typeof window.gtag === 'function') {
+            window.gtag('event', 'conversion', {
+              'send_to': 'AW-17953055869/awf2CMuvreccEP3I1_BC',
+              'transport_type': 'beacon'
+            });
+            console.log('NANOFIX 咨询报价转化已发送: AW-17953055869/awf2CMuvreccEP3I1_BC');
+          } else {
+            console.warn('window.gtag 未初始化，未能发送咨询报价转化');
+          }
         }
       } catch (error) {
         console.warn('NANOFIX quote conversion tracking skipped', error);

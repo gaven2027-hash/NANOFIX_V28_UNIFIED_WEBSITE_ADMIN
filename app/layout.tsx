@@ -148,16 +148,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
         />
-      </head>
-      <body>
-        <Script
-          id="google-ads-gtag-loader"
-          src={`https://www.googletagmanager.com/gtag/js?id=${GOOGLE_ADS_ID}`}
-          strategy="afterInteractive"
-        />
         <Script
           id="google-ads-gtag-config"
-          strategy="afterInteractive"
+          strategy="beforeInteractive"
           dangerouslySetInnerHTML={{
             __html: `
               window.dataLayer = window.dataLayer || [];
@@ -167,6 +160,90 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             `
           }}
         />
+        <Script id="nanofix-quote-conversion" strategy="beforeInteractive">
+          {`
+            (function () {
+              if (window.location.hostname !== 'www.nanofixsg.com' &&
+                  window.location.hostname !== 'nanofixsg.com') return;
+              if (window.__nanofixQuoteListenerAdded) return;
+              window.__nanofixQuoteListenerAdded = true;
+              const quoteLabel = 'AW-17953055869/awf2CMuvreccEP3I1_BC';
+              const quoteAnchors = ['#get-free-quote-page', '#quote-submit-request', '#book-site-inspection', '#nanofix-lead-form', '#get-free-quote'];
+              const quotePaths = ['/free-quote', '/free-leak-inspection-quote', '/free-quote/book-site-inspection'];
+              function trackQuoteRequestConversion(redirectUrl) {
+                let navigated = false;
+                let timer;
+                const done = function () {
+                  if (navigated) return;
+                  navigated = true;
+                  if (timer !== undefined) clearTimeout(timer);
+                  if (typeof redirectUrl === 'string' && redirectUrl) window.location.href = redirectUrl;
+                };
+                try {
+                  if (typeof window.gtag === 'function') {
+                    const params = { send_to: quoteLabel, transport_type: 'beacon' };
+                    if (redirectUrl) {
+                      params.event_callback = done;
+                      timer = setTimeout(done, 800);
+                    }
+                    window.gtag('event', 'conversion', params);
+                    console.log('NANOFIX 咨询报价转化已发送: ' + quoteLabel);
+                  } else {
+                    console.warn('window.gtag 未初始化，未能发送咨询报价转化');
+                    done();
+                  }
+                } catch (error) {
+                  console.warn('NANOFIX quote conversion tracking skipped', error);
+                  done();
+                }
+              }
+              window.trackQuoteRequestConversion = trackQuoteRequestConversion;
+              document.addEventListener('click', function (e) {
+                try {
+                  if (!(e.target instanceof Element)) return;
+                  const link = e.target.closest('a[href], button[data-track="quote"], [role="button"][data-track="quote"]');
+                  if (!link || !link.closest('main.nanofix-route-safe')) return;
+                  const href = link.getAttribute('href');
+                  if (!href) {
+                    if (link.getAttribute('data-track') === 'quote' &&
+                        !link.closest('form') && link.getAttribute('type') !== 'submit') {
+                      trackQuoteRequestConversion();
+                    }
+                    return;
+                  }
+                  const url = new URL(href, window.location.href);
+                  if (url.hostname !== 'www.nanofixsg.com' && url.hostname !== 'nanofixsg.com') return;
+                  if (url.protocol !== 'https:' && url.protocol !== 'http:') return;
+                  const segments = url.pathname.split('/').filter(Boolean);
+                  if (segments[0] === 'en' || segments[0] === 'zh') segments.shift();
+                  const path = '/' + segments.join('/');
+                  if (!quoteAnchors.includes(url.hash) && (url.hash || !quotePaths.includes(path))) return;
+                  const current = new URL(window.location.href);
+                  const crossPage = url.origin !== current.origin ||
+                    url.pathname !== current.pathname || url.search !== current.search;
+                  const target = (link.getAttribute('target') || '').toLowerCase();
+                  if (crossPage && (!target || target === '_self') && !link.hasAttribute('download') &&
+                      !e.defaultPrevented && e.cancelable && e.button === 0 &&
+                      !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) {
+                    e.preventDefault();
+                    trackQuoteRequestConversion(url.href);
+                  } else {
+                    trackQuoteRequestConversion();
+                  }
+                } catch (error) {
+                  console.warn('NANOFIX quote click tracking skipped', error);
+                }
+              }, true);
+            })();
+          `}
+        </Script>
+        <Script
+          id="google-ads-gtag-loader"
+          src={`https://www.googletagmanager.com/gtag/js?id=${GOOGLE_ADS_ID}`}
+          strategy="beforeInteractive"
+        />
+      </head>
+      <body>
         {children}
         <script src="/nanofix-phone-country-splitter.js" defer />
         <Script id="nanofix-wa-conversion" strategy="afterInteractive">
