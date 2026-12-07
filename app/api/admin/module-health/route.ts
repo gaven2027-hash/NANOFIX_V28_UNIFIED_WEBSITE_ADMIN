@@ -11,7 +11,7 @@ const ModuleHealthSchema = z.object({
   status: z.enum(["healthy", "degraded", "down", "unknown"]),
   message: z.string().trim().max(1000).optional().or(z.literal("")),
   latency_ms: z.coerce.number().int().min(0).max(120000).optional(),
-  metadata: z.record(z.unknown()).default({})
+  metadata: z.record(z.string(), z.unknown()).default({})
 });
 
 export async function GET(request: Request) {
