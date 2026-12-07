@@ -330,6 +330,20 @@ function createLeadApiBridge(memberPortalUrl: string, locale: LegacyLocale) {
       if (typeof gtag === 'function') {
         gtag('event', 'conversion', {'send_to': 'AW-17953055869/yYZoCMya6f8bEP3I1_BC'});
       }
+      // Report a quote conversion only after the public repair API confirms success.
+      try {
+        const isPublicWebsite = window.location.hostname === 'www.nanofixsg.com' ||
+          window.location.hostname === 'nanofixsg.com';
+        if (result.ok === true && isPublicWebsite && typeof window.gtag === 'function') {
+          window.gtag('event', 'conversion', {
+            'send_to': 'AW-17953055869/awf2CMuvreccEP3I1_BC',
+            'transport_type': 'beacon'
+          });
+          console.log('NANOFIX 咨询报价转化已发送');
+        }
+      } catch (error) {
+        console.warn('NANOFIX quote conversion tracking skipped', error);
+      }
       const msgZH = '提交成功。NANOFIX 团队会尽快查看，并通过 WhatsApp 联系您安排免费检测与报价。';
       const msgEN = 'Thank you. Your repair request has been received. Our NANOFIX team will review it shortly and contact you about the free inspection and quote.';
       alert(document.documentElement.lang.toLowerCase().startsWith('zh') ? msgZH : msgEN);
