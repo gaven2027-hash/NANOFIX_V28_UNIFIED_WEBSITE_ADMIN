@@ -1,7 +1,7 @@
 {
   "framework": "nextjs",
-  "installCommand": "npm ci",
-  "buildCommand": "npm run validate:predeploy && npm run build:ci",
+  "installCommand": "npm ci --registry=https://registry.npmjs.org/ --replace-registry-host=never",
+  "buildCommand": "export npm_config_registry=https://registry.npmjs.org/ NPM_CONFIG_REGISTRY=https://registry.npmjs.org/ npm_config_replace_registry_host=never NPM_CONFIG_REPLACE_REGISTRY_HOST=never && npm run validate:predeploy && npm run build:ci",
   "devCommand": "npm run dev",
   "headers": [
     {

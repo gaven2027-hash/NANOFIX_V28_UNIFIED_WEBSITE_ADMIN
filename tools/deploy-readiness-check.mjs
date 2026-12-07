@@ -88,8 +88,8 @@ for (const [name, entry] of Object.entries(lockPackages)) {
 
 const vercel = JSON.parse(read("vercel.json"));
 assert(vercel.framework === "nextjs", "vercel.json framework must be nextjs");
-assert(vercel.installCommand === "npm ci", "Vercel installCommand should be npm ci");
-assert((vercel.buildCommand || "").includes("validate:predeploy") && (vercel.buildCommand || "").includes("build:ci"), "Vercel buildCommand should run validation and build:ci");
+assert(vercel.installCommand === "npm ci --registry=https://registry.npmjs.org/ --replace-registry-host=never", "Vercel installCommand must use npm ci with the official registry and locked download hosts");
+assert(vercel.buildCommand === "export npm_config_registry=https://registry.npmjs.org/ NPM_CONFIG_REGISTRY=https://registry.npmjs.org/ npm_config_replace_registry_host=never NPM_CONFIG_REPLACE_REGISTRY_HOST=never && npm run validate:predeploy && npm run build:ci", "Vercel buildCommand must enforce the official registry and run validation followed by build:ci");
 const cron = vercel.crons?.find((item) => item.path === "/api/system/module-health-worker");
 assert(Boolean(cron), "Vercel cron for /api/system/module-health-worker is missing");
 if (cron) assert(cron.schedule === "0 20 * * *", "Default Vercel cron should be once daily at 20:00 UTC for Hobby-plan compatibility");
