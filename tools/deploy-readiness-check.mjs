@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { execSync } from "node:child_process";
 import path from "node:path";
 
 const root = process.cwd();
@@ -62,11 +63,28 @@ assert(String(pkg.version || "").includes("28.2.0"), "package.json version shoul
 const nvmrc = read(".nvmrc").trim();
 assert(nvmrc === "20", ".nvmrc should pin Node 20 for GitHub Actions and local parity");
 const npmrc = read(".npmrc");
-assert(npmrc.includes("registry=https://registry.npmjs.org/"), ".npmrc should force the public npm registry");
+// Vercel can normalize npm configuration in its build context. Validate the
+// effective registry instead of relying on the exact formatting of .npmrc.
+let effectiveRegistry = "";
+try {
+  effectiveRegistry = execSync("npm config get registry", {
+    cwd: root,
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "pipe"]
+  }).trim();
+} catch {
+  failures.push("Unable to verify the effective npm registry");
+}
+assert(/^https:\/\/registry\.npmjs\.org\/?$/.test(effectiveRegistry), "Effective npm registry must be https://registry.npmjs.org/");
 assert(npmrc.includes("engine-strict=true"), ".npmrc should enforce package engines");
 
 const lock = read("package-lock.json");
 assert(!/npmmirror|cnpm|taobao|verdaccio|localhost:4873/i.test(lock), "package-lock.json contains a non-public/internal npm registry reference");
+const lockPackages = JSON.parse(lock).packages || {};
+for (const [name, entry] of Object.entries(lockPackages)) {
+  if (!entry.resolved) continue;
+  assert(/^https:\/\/registry\.npmjs\.org\//.test(entry.resolved), `Non-public npm registry download in package-lock.json: ${name}`);
+}
 
 const vercel = JSON.parse(read("vercel.json"));
 assert(vercel.framework === "nextjs", "vercel.json framework must be nextjs");
