@@ -8,18 +8,19 @@ const securityHeaders = [
     key: "Content-Security-Policy",
     value: [
       "default-src 'self'",
-      "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com https://challenges.cloudflare.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://www.google.com",
-      "style-src 'self' 'unsafe-inline'",
-      "font-src 'self' data:",
-      "img-src 'self' data: https: blob: https://www.google.com https://www.google.com.sg https://www.googleadservices.com https://googleads.g.doubleclick.net https://ad.doubleclick.net",
+      "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com https://challenges.cloudflare.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://www.google.com https://www.google.com.sg",
+      "style-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://fonts.googleapis.com",
+      "font-src 'self' data: https://fonts.gstatic.com https://fonts.googleapis.com",
+      "img-src 'self' data: https: blob: https://www.google.com https://www.google.com.sg https://www.googleadservices.com https://googleads.g.doubleclick.net https://ad.doubleclick.net https://www.googletagmanager.com",
       "connect-src 'self' https://www.onemap.gov.sg https://*.supabase.co https://www.google-analytics.com https://challenges.cloudflare.com https://www.google.com https://www.google.com.sg https://www.googleadservices.com https://googleads.g.doubleclick.net https://stats.g.doubleclick.net https://www.googletagmanager.com https://ad.doubleclick.net",
-      "frame-src https://www.google.com https://maps.google.com https://challenges.cloudflare.com https://www.googletagmanager.com https://bid.g.doubleclick.net",
+      "frame-src https://www.google.com https://maps.google.com https://challenges.cloudflare.com https://www.googletagmanager.com https://bid.g.doubleclick.net 'self' https://td.doubleclick.net",
       "media-src 'self' blob:",
       "worker-src 'self' blob:",
       "object-src 'none'",
       "form-action 'self'",
       "base-uri 'self'",
       "frame-ancestors 'self'",
+      "trusted-types goog#html default nextjs#bundler",
       "upgrade-insecure-requests"
     ].join("; ")
   }
