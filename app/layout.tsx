@@ -169,6 +169,40 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         />
         {children}
         <script src="/nanofix-phone-country-splitter.js" defer />
+        <Script
+          id="nanofix-whatsapp-ads-conversion"
+          strategy="afterInteractive"
+          dangerouslySetInnerHTML={{
+            __html: `
+              (function () {
+                if (window.location.hostname !== 'www.nanofixsg.com' &&
+                    window.location.hostname !== 'nanofixsg.com') return;
+                if (window.nanofixWhatsAppAdsTrackingInstalled) return;
+                window.nanofixWhatsAppAdsTrackingInstalled = true;
+                document.addEventListener('click', function (event) {
+                  if (!(event.target instanceof Element)) return;
+                  var link = event.target.closest('a[href]');
+                  if (!link || !link.closest('main.nanofix-route-safe')) return;
+                  try {
+                    var url = new URL(link.href, window.location.href);
+                    var host = url.hostname.toLowerCase();
+                    var isWhatsApp = url.protocol === 'whatsapp:' ||
+                      ((url.protocol === 'https:' || url.protocol === 'http:') &&
+                        (host === 'wa.me' || host === 'whatsapp.com' ||
+                          host.endsWith('.whatsapp.com')));
+                    if (!isWhatsApp || typeof window.gtag !== 'function') return;
+                    window.gtag('event', 'conversion', {
+                      send_to: 'AW-17953055869/yYZoCMya6f8bEP3I1_BC',
+                      transport_type: 'beacon'
+                    });
+                  } catch (_) {
+                    // Tracking must never interrupt normal link navigation.
+                  }
+                }, { capture: true, passive: true });
+              })();
+            `
+          }}
+        />
       </body>
     </html>
   );
