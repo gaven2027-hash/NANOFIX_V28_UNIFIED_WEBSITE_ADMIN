@@ -169,44 +169,31 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         />
         {children}
         <script src="/nanofix-phone-country-splitter.js" defer />
-        <Script
-          id="nanofix-whatsapp-ads-conversion"
-          strategy="afterInteractive"
-          dangerouslySetInnerHTML={{
-            __html: `
-              (function () {
-                if (window.location.hostname !== 'www.nanofixsg.com' &&
-                    window.location.hostname !== 'nanofixsg.com') return;
-                if (window.nanofixWhatsAppAdsTrackingInstalled) return;
-                window.nanofixWhatsAppAdsTrackingInstalled = true;
-                document.addEventListener('click', function (e) {
-                  try {
-                    if (!(e.target instanceof Element)) return;
-                    var el = e.target.closest('a, button, [role="button"]');
-                    if (!el || !el.closest('main.nanofix-route-safe')) return;
-                    var href = (el.getAttribute('href') || '').toLowerCase();
-                    var text = (el.innerText || el.getAttribute('aria-label') || '').toLowerCase();
-                    var cls = (el.className && typeof el.className === 'string' ? el.className : '').toLowerCase();
-                    var onclickAttr = (el.getAttribute('onclick') || '').toLowerCase();
-
-                    var isWhatsApp = href.includes('wa.me') || href.includes('whatsapp') ||
-                      onclickAttr.includes('wa.me') || onclickAttr.includes('whatsapp') ||
-                      text.includes('whatsapp') || cls.includes('whatsapp');
-
-                    if (isWhatsApp && typeof window.gtag === 'function') {
-                      window.gtag('event', 'conversion', {
-                        send_to: 'AW-17953055869/yYZoCMya6f8bEP3I1_BC',
-                        transport_type: 'beacon'
-                      });
-                    }
-                  } catch (_) {
-                    // Tracking must never interrupt normal link navigation.
+        <Script id="nanofix-wa-conversion" strategy="afterInteractive">
+          {`
+            (function () {
+              if (window.location.hostname !== 'www.nanofixsg.com' &&
+                  window.location.hostname !== 'nanofixsg.com') return;
+              if (window.__nanofixWaListenerAdded) return;
+              window.__nanofixWaListenerAdded = true;
+              document.addEventListener('click', function (e) {
+                try {
+                  if (!(e.target instanceof Element)) return;
+                  var link = e.target.closest('a[href*="wa.me"], a[href*="whatsapp.com"], a[href*="whatsapp://"]');
+                  if (link && typeof window.gtag === 'function') {
+                    window.gtag('event', 'conversion', {
+                      'send_to': 'AW-17953055869/yYZoCMya6f8bEP3I1_BC',
+                      'transport_type': 'beacon'
+                    });
+                    console.log('✅ NANOFIX WhatsApp 转化已发送');
                   }
-                }, { capture: true, passive: true });
-              })();
-            `
-          }}
-        />
+                } catch (_) {
+                  // Tracking must never interrupt normal link navigation.
+                }
+              }, { capture: true, passive: true });
+            })();
+          `}
+        </Script>
       </body>
     </html>
   );
