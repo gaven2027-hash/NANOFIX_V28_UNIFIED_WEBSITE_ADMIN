@@ -1,0 +1,47 @@
+name: Temporary dependency security verification
+on:
+  push:
+    branches: ['security/2026-12-07-dependency-repair']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      NEXT_PUBLIC_SITE_URL: https://www.nanofixsg.com
+      NANOFIX_ADMIN_PUBLIC_PREVIEW: "false"
+      NANOFIX_ADMIN_TOKEN_FALLBACK_ENABLED: "false"
+      NANOFIX_ALLOW_FORM_WITHOUT_SUPABASE: "false"
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Resolve security-patched dependencies
+        run: |
+          npm view next@15.5.29 version
+          npm view eslint-config-next@15.5.29 version
+          npm view sharp@0.35.5 version
+          npm view source-map-js@1.2.2 version
+          npm view zod@4.6.7 version
+          npm pkg set dependencies.next=15.5.29 devDependencies.eslint-config-next=15.5.29 dependencies.zod=4.6.7 overrides.sharp=0.35.5 overrides.source-map-js=1.2.2
+          node -e "const fs=require('fs');const p='tools/audit-v28.mjs';const s=fs.readFileSync(p,'utf8');if(!s.includes('15.5.23'))throw Error('Baseline changed');fs.writeFileSync(p,s.replaceAll('15.5.23','15.5.29'))"
+          npm install --package-lock-only --ignore-scripts
+          git diff --stat
+      - name: Emit exact generated dependency files
+        run: |
+          node -e "const fs=require('fs');for(const p of ['package.json','package-lock.json','tools/audit-v28.mjs']){const b=fs.readFileSync(p).toString('base64');console.log('NF_FILE_START '+p+' '+b.length);for(let i=0;i<b.length;i+=3000)console.log('NF_FILE_CHUNK '+b.slice(i,i+3000));console.log('NF_FILE_END '+p)}"
+      - name: Install and verify
+        run: |
+          npm ci
+          npm run audit:prod
+          npm run typecheck
+          npm run lint
+          npm run validate:predeploy
+          npm run build:ci
+          npm run verify
+          npm run test:e2e:smoke
