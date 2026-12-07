@@ -7,7 +7,7 @@ export const EntityEventSchema = z.object({
   entity_id: z.string().trim().max(120).optional().or(z.literal("")),
   module_key: z.string().trim().min(2).max(80),
   actor_role: z.string().trim().max(80).optional().default("system"),
-  payload: z.record(z.unknown()).default({}),
+  payload: z.record(z.string(), z.unknown()).default({}),
   idempotency_key: z.string().trim().max(160).optional().or(z.literal(""))
 });
 

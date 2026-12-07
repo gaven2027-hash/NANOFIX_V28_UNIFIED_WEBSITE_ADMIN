@@ -10,7 +10,7 @@ const SocialSchema = z.object({
   body: z.string().trim().min(1).max(8000),
   status: z.enum(["draft", "pending_review", "approved", "scheduled", "published", "failed", "rejected"]).default("draft"),
   scheduled_at: z.string().datetime().optional(),
-  platform_payload: z.record(z.unknown()).default({}),
+  platform_payload: z.record(z.string(), z.unknown()).default({}),
   lead_id: z.string().uuid().optional(),
   customer_id: z.string().uuid().optional()
 });

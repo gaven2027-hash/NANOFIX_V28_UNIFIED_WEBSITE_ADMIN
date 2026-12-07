@@ -11,7 +11,7 @@ const CmsBlockSchema = z.object({
   locale: z.enum(["en", "zh", "default"]).default("en"),
   block_key: z.string().trim().min(2).max(160),
   content_type: z.enum(["text", "rich_text", "image", "cta", "faq", "form", "schema"]).default("rich_text"),
-  content_json: z.record(z.unknown()).default({}),
+  content_json: z.record(z.string(), z.unknown()).default({}),
   status: z.enum(["draft", "pending_review", "published", "archived"]).default("draft"),
   publish: z.boolean().optional().default(false)
 });

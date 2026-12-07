@@ -179,22 +179,26 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
                     window.location.hostname !== 'nanofixsg.com') return;
                 if (window.nanofixWhatsAppAdsTrackingInstalled) return;
                 window.nanofixWhatsAppAdsTrackingInstalled = true;
-                document.addEventListener('click', function (event) {
-                  if (!(event.target instanceof Element)) return;
-                  var link = event.target.closest('a[href]');
-                  if (!link || !link.closest('main.nanofix-route-safe')) return;
+                document.addEventListener('click', function (e) {
                   try {
-                    var url = new URL(link.href, window.location.href);
-                    var host = url.hostname.toLowerCase();
-                    var isWhatsApp = url.protocol === 'whatsapp:' ||
-                      ((url.protocol === 'https:' || url.protocol === 'http:') &&
-                        (host === 'wa.me' || host === 'whatsapp.com' ||
-                          host.endsWith('.whatsapp.com')));
-                    if (!isWhatsApp || typeof window.gtag !== 'function') return;
-                    window.gtag('event', 'conversion', {
-                      send_to: 'AW-17953055869/yYZoCMya6f8bEP3I1_BC',
-                      transport_type: 'beacon'
-                    });
+                    if (!(e.target instanceof Element)) return;
+                    var el = e.target.closest('a, button, [role="button"]');
+                    if (!el || !el.closest('main.nanofix-route-safe')) return;
+                    var href = (el.getAttribute('href') || '').toLowerCase();
+                    var text = (el.innerText || el.getAttribute('aria-label') || '').toLowerCase();
+                    var cls = (el.className && typeof el.className === 'string' ? el.className : '').toLowerCase();
+                    var onclickAttr = (el.getAttribute('onclick') || '').toLowerCase();
+
+                    var isWhatsApp = href.includes('wa.me') || href.includes('whatsapp') ||
+                      onclickAttr.includes('wa.me') || onclickAttr.includes('whatsapp') ||
+                      text.includes('whatsapp') || cls.includes('whatsapp');
+
+                    if (isWhatsApp && typeof window.gtag === 'function') {
+                      window.gtag('event', 'conversion', {
+                        send_to: 'AW-17953055869/yYZoCMya6f8bEP3I1_BC',
+                        transport_type: 'beacon'
+                      });
+                    }
                   } catch (_) {
                     // Tracking must never interrupt normal link navigation.
                   }
